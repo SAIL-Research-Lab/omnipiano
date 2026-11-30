@@ -13,6 +13,7 @@ include omnipiano/envs/robopianist/py.typed
 
 recursive-include omnipiano/experiments/contract *.json
 recursive-include omnipiano/experiments/examples *.json
+recursive-include omnipiano/task_config/static *
 recursive-include omnipiano/multiagent/configs *.json *.md *.txt *.sh *.sha256
 recursive-include omnipiano/multiagent/reproduction *.md
 recursive-include omnipiano/multiagent/external *.md *.sh *.txt

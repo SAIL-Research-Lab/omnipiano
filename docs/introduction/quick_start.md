@@ -88,24 +88,23 @@ performance requires training a policy with an RL algorithm.
 
 ## Configure all four tracks with one JSON format
 
-The optional experiment composer translates one schema-v3 JSON document into
-the existing Standard, Robust, Safe, or Multi-Agent training entrypoint. Start
-its loopback API and browser interface together:
+The installed experiment composer produces schema-v3 task and baseline
+configuration for Standard, Robust, Safe, and Multi-Agent RL. Start its
+loopback-only browser interface from any workspace:
 
 ```bash
-cd ui
-npm install
-npm run dev
+omnipiano task-config
 ```
 
-Open `http://127.0.0.1:5173/`, configure the experiment, and validate the exact
-commands before preparing or launching it. The equivalent command-line flow
-is available without the UI:
+The command prints the selected local URL and opens it automatically. Export a
+portable environment bundle for your own algorithm, or reveal the integrated
+baselines and download their experiment JSON. The existing command-line
+control plane remains available without the UI:
 
 ```bash
 python -m omnipiano.experiments validate omnipiano/experiments/examples/marl.json
 python -m omnipiano.experiments launch omnipiano/experiments/examples/marl.json --dry-run
 ```
 
-See `omnipiano/experiments/README.md` for materialization, launch, status, and
-stop commands. The original per-track trainers remain available unchanged.
+See `omnipiano/experiments/README.md` for development and execution commands.
+The original per-track trainers remain available unchanged.

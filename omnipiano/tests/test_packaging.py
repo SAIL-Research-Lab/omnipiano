@@ -43,6 +43,7 @@ def test_experiment_contract_and_reproduction_configs_are_packaged() -> None:
         "experiments/examples/robust.json",
         "experiments/examples/safety.json",
         "experiments/examples/marl.json",
+        "task_config/static/index.html",
         "multiagent/configs/scho_winterwind_5x5x3/manifest.json",
         "multiagent/configs/scho_winterwind_5x5x3/tasks/base.json",
         "multiagent/configs/scho_winterwind_5x5x3/runs/00_scho_v2_winterwind_5x5x3_f33ec7c_base_ippo_s0_c01_10M.json",
@@ -50,3 +51,6 @@ def test_experiment_contract_and_reproduction_configs_are_packaged() -> None:
 
     missing = [relative for relative in required if not (root / relative).is_file()]
     assert not missing, f"missing OmniPiano package resources: {missing}"
+
+    assets = tuple((root / "task_config/static/assets").glob("*"))
+    assert assets, "packaged task composer has no compiled assets"

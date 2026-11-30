@@ -82,6 +82,7 @@ Repository = "https://github.com/SAIL-Research-Lab/omnipiano"
 Issues = "https://github.com/SAIL-Research-Lab/omnipiano/issues"
 
 [project.scripts]
+omnipiano = "omnipiano.cli:main"
 robopianist = "robopianist.cli:main"
 
 [tool.setuptools]

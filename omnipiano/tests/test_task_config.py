@@ -1,0 +1,117 @@
+"""Installed CLI and HTTP boundary tests for the task composer."""
+
+from __future__ import annotations
+
+from contextlib import contextmanager
+from http import HTTPStatus
+import json
+from pathlib import Path
+import re
+import threading
+from typing import Iterator
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+import pytest
+
+from omnipiano.cli import main
+from omnipiano.task_config import TaskConfigServerError, create_server, static_root
+
+
+@contextmanager
+def running_server(workspace: Path, *, frontend: Path | None = None) -> Iterator[str]:
+    try:
+        server = create_server(port=0, workspace=workspace, frontend=frontend)
+    except TaskConfigServerError as exc:
+        if isinstance(exc.__cause__, PermissionError):
+            pytest.skip("loopback sockets are disabled by this test sandbox")
+        raise
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+        assert not thread.is_alive()
+
+
+def _get(url: str) -> tuple[int, bytes, str]:
+    with urlopen(url, timeout=5) as response:  # noqa: S310 - loopback test server
+        return response.status, response.read(), response.headers["Content-Type"]
+
+
+def test_packaged_frontend_and_read_only_api(tmp_path: Path) -> None:
+    with running_server(tmp_path) as base:
+        status, html, content_type = _get(f"{base}/")
+        assert status == HTTPStatus.OK
+        assert content_type.startswith("text/html")
+        assert b"OmniPiano Experiment Composer" in html
+
+        asset = re.search(rb'(?:src|href)="(/assets/[^"]+)"', html)
+        assert asset is not None
+        asset_status, payload, _ = _get(f"{base}{asset.group(1).decode()}")
+        assert asset_status == HTTPStatus.OK
+        assert payload
+
+        _, health, _ = _get(f"{base}/api/health")
+        assert json.loads(health) == {
+            "ok": True,
+            "service": "omnipiano-experiments",
+        }
+
+        request = Request(
+            f"{base}/api/launch",
+            data=b'{}',
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with pytest.raises(HTTPError) as rejected:
+            urlopen(request, timeout=5)  # noqa: S310 - loopback test server
+        assert rejected.value.code == HTTPStatus.METHOD_NOT_ALLOWED
+        assert "read-only" in json.loads(rejected.value.read())["error"]
+
+
+def test_static_server_blocks_path_escape(tmp_path: Path) -> None:
+    frontend = tmp_path / "public"
+    frontend.mkdir()
+    (frontend / "index.html").write_text("public", encoding="utf-8")
+    secret = tmp_path / "outside.txt"
+    secret.write_text("not public", encoding="utf-8")
+    with running_server(tmp_path, frontend=frontend) as base:
+        with pytest.raises(HTTPError) as rejected:
+            _get(f"{base}/%2e%2e/outside.txt")
+        assert rejected.value.code == HTTPStatus.NOT_FOUND
+
+
+def test_cli_routes_task_config_options(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    received = {}
+
+    def fake_serve(**kwargs) -> None:
+        received.update(kwargs)
+
+    monkeypatch.setattr("omnipiano.task_config.serve", fake_serve)
+    result = main(
+        [
+            "task-config",
+            "--port",
+            "8123",
+            "--workspace",
+            str(tmp_path),
+            "--no-browser",
+        ]
+    )
+
+    assert result == 0
+    assert received == {
+        "port": 8123,
+        "workspace": tmp_path,
+        "open_browser": False,
+    }
+
+
+def test_compiled_frontend_is_present() -> None:
+    root = static_root()
+    assert (root / "index.html").is_file()
+    assert any((root / "assets").iterdir())

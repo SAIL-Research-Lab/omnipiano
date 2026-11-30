@@ -44,7 +44,8 @@
 !/examples/
 /examples/*/
 
-# Local experiment composer source. Keep generated frontend artifacts local.
+# Local experiment-composer dependencies and developer-only build output. The
+# production build under omnipiano/task_config/static is packaged and tracked.
 !/ui/
 /ui/node_modules/
 /ui/dist/

@@ -54,6 +54,10 @@ setup(
             "contract/*.json",
             "examples/*.json",
         ],
+        "omnipiano.task_config": [
+            "static/index.html",
+            "static/assets/*",
+        ],
     },
     # Runtime resources are declared explicitly above.  Keeping manifest-based
     # package data disabled prevents the source-layout robopianist tree from

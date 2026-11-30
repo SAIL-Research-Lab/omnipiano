@@ -265,19 +265,18 @@ else, register a new ID (see [Contributing](#-contributing)).
 
 ### Unified experiment composer
 
-The optional local composer gives all four tracks one schema-v3 JSON format
-while preserving their existing trainers. Start the loopback API and UI
-together:
+The installed local composer gives all four tracks one schema-v3 JSON format
+while preserving their existing trainers. Start it from any workspace:
 
 ```bash
-cd ui
-npm install
-npm run dev
+omnipiano task-config
 ```
 
-Open `http://127.0.0.1:5173/` to configure, validate, preview, prepare, and
-explicitly launch an experiment. A CLI-only workflow and safety guarantees
-are documented in
+The command selects an available loopback port and opens the browser. Configure
+and export an environment bundle, or reveal the integrated baselines and
+download their canonical experiment JSON. Node.js is not required because the
+compiled UI is included in the Python package. Development and CLI-only
+workflows are documented in
 [`omnipiano/experiments/README.md`](omnipiano/experiments/README.md).
 
 ---

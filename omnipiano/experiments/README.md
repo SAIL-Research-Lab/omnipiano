@@ -54,14 +54,25 @@ python -m omnipiano.experiments catalog --track marl --include-unavailable
 
 ## Local UI and API
 
-Start the loopback-only API from the repository root:
+An installed wheel contains the compiled composer. Start its read-only local
+catalog API and browser UI together from any workspace:
+
+```bash
+omnipiano task-config
+# Headless/remote shell: print the URL without opening a browser.
+omnipiano task-config --no-browser
+```
+
+The composer binds only to `127.0.0.1`, chooses an available port by default,
+and cannot materialize or launch runs. It exports environment bundles and
+baseline JSON; execution stays an explicit CLI step. Repository contributors
+can still run the Vite development server described in `ui/README.md`.
+
+The separate full experiments API remains available for CLI development:
 
 ```bash
 python -m omnipiano.experiments serve --allowed-root runs
 ```
-
-Then start the Vite UI in another terminal (see `ui/README.md`). The browser
-can validate and preview freely, but asks for confirmation before launching.
 
 ## Safety properties
 
