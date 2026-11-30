@@ -1,11 +1,15 @@
-"""OmniPiano: A Safety and Robustness Benchmark for Robot Piano Playing."""
+"""Setuptools package discovery for the PEP 517/621 build configuration."""
 
-from setuptools import setup, find_packages
 import os
 
-omni_pkgs = find_packages(include=["omnipiano", "omnipiano.*"])
+from setuptools import find_namespace_packages, setup
 
-rp_pkgs = find_packages(
+omni_pkgs = find_namespace_packages(
+    include=["omnipiano", "omnipiano.*"],
+    exclude=["omnipiano.envs.robopianist", "omnipiano.envs.robopianist.*"],
+)
+
+rp_pkgs = find_namespace_packages(
     where="omnipiano/envs",
     include=["robopianist", "robopianist.*"],
 )
@@ -15,12 +19,20 @@ for pkg in rp_pkgs:
     pkg_dir[pkg] = os.path.join("omnipiano", "envs", *pkg.split("."))
 
 setup(
-    name="omnipiano",
-    version="0.1.0",
-    description="A Safety and Robustness Benchmark for Robot Piano Playing",
     packages=omni_pkgs + rp_pkgs,
     package_dir=pkg_dir,
     package_data={
+        "robopianist": [
+            "py.typed",
+            "models/hands/third_party/shadow_hand/LICENSE",
+            "models/hands/third_party/shadow_hand/*.xml",
+            "models/hands/third_party/shadow_hand/*.png",
+            "models/hands/third_party/shadow_hand/assets/*.obj",
+            "music/data/rousseau/*.mid",
+            "music/data/rousseau/*.midi",
+            "soundfonts/*.sf2",
+            "suite/*.png",
+        ],
         "omnipiano.multiagent": [
             "configs/*.json",
             "configs/*.md",
@@ -43,48 +55,8 @@ setup(
             "examples/*.json",
         ],
     },
-    include_package_data=True,
-    python_requires=">=3.10",
-    install_requires=[
-        "dm_control>=1.0.16",
-        "dm_env_wrappers>=0.0.11",
-        "mujoco>=3.1.1",
-        "mujoco_utils>=0.0.6",
-        "note_seq>=0.0.5",
-        "pretty_midi>=0.2.10",
-        "pyaudio>=0.2.12",
-        "pyfluidsynth>=1.3.2",
-        "termcolor",
-        "tqdm",
-        "scikit-learn",
-        "shimmy[dm_control]",
-        "gymnasium",
-        "pettingzoo==1.24.3",
-        "numpy",
-        "stable-baselines3",
-        "sb3-contrib",
-        "tensorboard",
-        "openai>=1.0",
-        "Pillow",
-        "moviepy",
-        "jsonschema>=4.20",
-    ],
-    extras_require={
-        "torchrl": [
-            "torch>=2.10,<2.11",
-            "torchrl>=0.13,<0.14",
-            "tensordict>=0.13,<0.14",
-        ],
-        # Exact RLlib target used by the reproducible MARL baselines. Keeping
-        # this optional avoids forcing Ray and W&B onto single-agent users.
-        "marl": [
-            "ray[rllib]==2.55.1",
-            "wandb>=0.17",
-        ],
-    },
-    entry_points={
-        "console_scripts": [
-            "robopianist=robopianist.cli:main",
-        ],
-    },
+    # Runtime resources are declared explicitly above.  Keeping manifest-based
+    # package data disabled prevents the source-layout robopianist tree from
+    # being copied a second time under ``omnipiano.envs`` in wheels.
+    include_package_data=False,
 )

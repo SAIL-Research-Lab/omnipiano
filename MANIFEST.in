@@ -1,0 +1,18 @@
+include LICENSE
+include NOTICE
+include README.md
+include pyproject.toml
+include setup.py
+recursive-include licenses *.txt
+
+recursive-include omnipiano/envs/robopianist/models/hands/third_party/shadow_hand *.xml *.obj *.png LICENSE
+recursive-include omnipiano/envs/robopianist/music/data *.mid
+recursive-include omnipiano/envs/robopianist/soundfonts *.sf2
+recursive-include omnipiano/envs/robopianist/suite *.png
+include omnipiano/envs/robopianist/py.typed
+
+recursive-include omnipiano/experiments/contract *.json
+recursive-include omnipiano/experiments/examples *.json
+recursive-include omnipiano/multiagent/configs *.json *.md *.txt *.sh *.sha256
+recursive-include omnipiano/multiagent/reproduction *.md
+recursive-include omnipiano/multiagent/external *.md *.sh *.txt

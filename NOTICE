@@ -1,0 +1,24 @@
+OmniPiano
+Copyright 2026 OmniPiano contributors
+
+This product includes software derived from RoboPianist, Copyright 2023
+The RoboPianist Authors, licensed under the Apache License, Version 2.0.
+
+This product includes Shadow Hand model assets, Copyright 2022 Shadow Robot
+Company Ltd, licensed under the Apache License, Version 2.0. The asset license
+is distributed with the files at:
+
+  robopianist/models/hands/third_party/shadow_hand/LICENSE
+
+This product distributes TimGM6mb.sf2, a General MIDI SoundFont used by
+MuseScore and the upstream RoboPianist project. It is distributed under the
+GNU General Public License, version 2. A copy of that license is included at:
+
+  licenses/GPL-2.0-only.txt
+
+Source for the distributed SoundFont:
+
+  https://sourceforge.net/p/mscore/code/HEAD/tree/trunk/mscore/share/sound/TimGM6mb.sf2
+
+The Piano Fingering Dataset (PIG) is not included in this distribution. Users
+must obtain it separately under the dataset provider's terms.

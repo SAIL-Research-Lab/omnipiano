@@ -10,6 +10,8 @@ first access.
 import os as _os
 import sys as _sys
 
+from omnipiano._version import __version__
+
 # Ensure our vendored robopianist (under envs/) is found before any other
 # robopianist on sys.path (e.g., the repo-level robopianist/ directory).
 _envs_dir = _os.path.join(_os.path.dirname(__file__), "envs")
@@ -62,3 +64,6 @@ def __getattr__(name):
 
 def __dir__():
     return sorted(set(globals()) | set(_LAZY_ATTRS))
+
+
+__all__ = ["__version__", *_LAZY_ATTRS]

@@ -16,6 +16,11 @@
 !/omnipiano/
 !/demos/
 !/setup.py
+!/pyproject.toml
+!/MANIFEST.in
+!/LICENSE
+!/NOTICE
+!/licenses/
 !/README.md
 !/action_index_reference.md
 !/.readthedocs.yaml

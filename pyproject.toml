@@ -1,0 +1,94 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omnipiano"
+dynamic = ["version"]
+description = "Diverse dexterous piano-playing challenges for reinforcement learning"
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = [
+  "LICENSE",
+  "NOTICE",
+  "licenses/*.txt",
+]
+keywords = [
+  "reinforcement-learning",
+  "robotics",
+  "mujoco",
+  "dexterous-manipulation",
+  "benchmark",
+  "piano",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "dm_control>=1.0.16",
+  "dm_env_wrappers>=0.0.11",
+  "mujoco>=3.1.1",
+  "mujoco_utils>=0.0.6",
+  "note_seq>=0.0.5",
+  "pretty_midi>=0.2.10",
+  "pyaudio>=0.2.12",
+  "pyfluidsynth>=1.3.2",
+  "termcolor",
+  "tqdm",
+  "scikit-learn",
+  "shimmy[dm_control]",
+  "gymnasium",
+  "pettingzoo==1.24.3",
+  "numpy",
+  "stable-baselines3",
+  "sb3-contrib",
+  "tensorboard",
+  "openai>=1.0",
+  "Pillow",
+  "moviepy",
+  "jsonschema>=4.20",
+]
+
+[project.optional-dependencies]
+torchrl = [
+  "torch>=2.10,<2.11",
+  "torchrl>=0.13,<0.14",
+  "tensordict>=0.13,<0.14",
+]
+marl = [
+  "ray[rllib]==2.55.1",
+  "wandb>=0.17",
+]
+test = [
+  "pytest>=8",
+]
+build = [
+  "build>=1.2",
+  "check-wheel-contents>=0.6",
+  "twine>=5",
+]
+
+[project.urls]
+Homepage = "https://omnipiano.site/"
+Documentation = "https://omnipiano-docs.readthedocs.io/en/latest/"
+Repository = "https://github.com/SAIL-Research-Lab/omnipiano"
+Issues = "https://github.com/SAIL-Research-Lab/omnipiano/issues"
+
+[project.scripts]
+robopianist = "robopianist.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = { attr = "omnipiano._version.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["omnipiano/tests", "omnipiano/safety/tests"]
