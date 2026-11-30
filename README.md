@@ -279,6 +279,19 @@ compiled UI is included in the Python package. Development and CLI-only
 workflows are documented in
 [`omnipiano/experiments/README.md`](omnipiano/experiments/README.md).
 
+An exported baseline JSON is directly executable. Preview the resolved commands
+first, then launch every configured seed as a detached run:
+
+```bash
+omnipiano experiment.json --dry-run
+omnipiano experiment.json
+```
+
+Relative output paths are rooted in the current directory. The command refuses
+to overwrite an existing run and reports each process/log location as JSON.
+Robust and MARL runs require the corresponding `torchrl` or `marl` optional
+dependency profile; Safety uses its separately pinned environment.
+
 ---
 
 ## 🗂️ Tasks

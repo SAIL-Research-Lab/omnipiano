@@ -108,3 +108,15 @@ python -m omnipiano.experiments launch omnipiano/experiments/examples/marl.json 
 
 See `omnipiano/experiments/README.md` for development and execution commands.
 The original per-track trainers remain available unchanged.
+
+To execute a baseline configuration downloaded from the composer, first inspect
+the exact seed-expanded commands and then launch them:
+
+```bash
+omnipiano experiment.json --dry-run
+omnipiano experiment.json
+```
+
+Runs are detached and write below `run.output.root` relative to the current
+workspace. Reusing an existing run directory fails safely instead of
+overwriting it.

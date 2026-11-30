@@ -74,6 +74,27 @@ The separate full experiments API remains available for CLI development:
 python -m omnipiano.experiments serve --allowed-root runs
 ```
 
+## Run an exported baseline
+
+The installed top-level command validates the schema, resolves defaults, fans
+out all seeds, binds the existing track adapter, writes launch manifests, and
+starts each run without using a shell:
+
+```bash
+# Inspect only: no files and no processes.
+omnipiano experiment.json --dry-run
+
+# Materialize and launch detached processes.
+omnipiano experiment.json
+```
+
+Use `--workspace PATH` to choose the base for relative output paths, and
+`--allowed-root PATH` to impose a stricter containment boundary. Repeating a
+launch never overwrites existing artifacts or process state. Standard baseline
+entrypoints are installed with the base package; Robust and MARL need
+`omnipiano[torchrl]` and `omnipiano[marl]` respectively. Follow the pinned
+Safety quick start for that backend's intentionally isolated dependency stack.
+
 ## Safety properties
 
 - all backend commands come from repository-owned adapters;

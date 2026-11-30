@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 from typing import Any, Mapping, Sequence
@@ -105,10 +106,22 @@ def _configured_output_root(bundle: PlanBundle, workspace: Path) -> Path:
 
 def _validate_command(run: RunPlan) -> None:
     expected: dict[str, tuple[str, ...]] = {
-        "stable_baselines3": ("python", "examples/run_sb3_baseline.py"),
-        "torchrl": ("python", "examples/run_torchrl_robust.py"),
-        "omnisafe": ("python", "-m", "omnipiano.safety.run"),
-        "omnipiano_marl": ("python", "-m", "omnipiano.multiagent.train"),
+        "stable_baselines3": (
+            sys.executable,
+            "-m",
+            "omnipiano.baselines.run_sb3_baseline",
+        ),
+        "torchrl": (
+            sys.executable,
+            "-m",
+            "omnipiano.baselines.run_torchrl_robust",
+        ),
+        "omnisafe": (sys.executable, "-m", "omnipiano.safety.run"),
+        "omnipiano_marl": (
+            sys.executable,
+            "-m",
+            "omnipiano.multiagent.train",
+        ),
     }
     if run.launch_status != "bound" or run.backend not in expected:
         raise ExecutionError(f"run {run.run_id!r} is not bound to a supported backend")

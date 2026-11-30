@@ -12,6 +12,14 @@ Installed users do not need Node.js:
 omnipiano task-config
 ```
 
+The baseline JSON downloaded from the expanded workflow can then be previewed
+or launched from the user's own workspace:
+
+```bash
+omnipiano experiment.json --dry-run
+omnipiano experiment.json
+```
+
 For frontend development, run from the repository root:
 
 ```bash

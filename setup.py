@@ -14,12 +14,17 @@ rp_pkgs = find_namespace_packages(
     include=["robopianist", "robopianist.*"],
 )
 
+# Keep the established reference trainers in ``examples/`` for repository
+# users while installing them under the collision-free OmniPiano namespace.
+baseline_pkgs = ["omnipiano.baselines"]
+
 pkg_dir = {}
 for pkg in rp_pkgs:
     pkg_dir[pkg] = os.path.join("omnipiano", "envs", *pkg.split("."))
+pkg_dir["omnipiano.baselines"] = "examples"
 
 setup(
-    packages=omni_pkgs + rp_pkgs,
+    packages=omni_pkgs + rp_pkgs + baseline_pkgs,
     package_dir=pkg_dir,
     package_data={
         "robopianist": [

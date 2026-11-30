@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import json
 from pathlib import Path
+import sys
 
 import pytest
 
@@ -39,10 +40,22 @@ def _declared_options(path: Path) -> set[str]:
 @pytest.mark.parametrize(
     ("track", "backend", "prefix"),
     [
-        ("standard", "stable_baselines3", ("python", "examples/run_sb3_baseline.py")),
-        ("robust", "torchrl", ("python", "examples/run_torchrl_robust.py")),
-        ("safety", "omnisafe", ("python", "-m", "omnipiano.safety.run")),
-        ("marl", "omnipiano_marl", ("python", "-m", "omnipiano.multiagent.train")),
+        (
+            "standard",
+            "stable_baselines3",
+            (sys.executable, "-m", "omnipiano.baselines.run_sb3_baseline"),
+        ),
+        (
+            "robust",
+            "torchrl",
+            (sys.executable, "-m", "omnipiano.baselines.run_torchrl_robust"),
+        ),
+        ("safety", "omnisafe", (sys.executable, "-m", "omnipiano.safety.run")),
+        (
+            "marl",
+            "omnipiano_marl",
+            (sys.executable, "-m", "omnipiano.multiagent.train"),
+        ),
     ],
 )
 def test_examples_bind_all_seeds_without_writing(
@@ -92,7 +105,7 @@ def test_standard_command_round_trips_through_backend_parser() -> None:
     from examples.run_sb3_baseline import _build_arg_parser
 
     run = bind_plan(load_request(EXAMPLES / "standard.json")).runs[0]
-    args = _build_arg_parser().parse_args(run.command[2:])
+    args = _build_arg_parser().parse_args(run.command[3:])
     assert args.algo == "ppo"
     assert args.seed == 0
     assert args.total_steps == 10_000_000
@@ -104,7 +117,7 @@ def test_robust_command_round_trips_through_backend_parser() -> None:
     from examples.run_torchrl_robust import _build_arg_parser
 
     run = bind_plan(load_request(EXAMPLES / "robust.json")).runs[0]
-    args = _build_arg_parser().parse_args(run.command[2:])
+    args = _build_arg_parser().parse_args(run.command[3:])
     assert args.algo == "sac"
     assert args.seed == 0
     assert args.total_steps == 10_000_000
@@ -114,8 +127,8 @@ def test_robust_command_round_trips_through_backend_parser() -> None:
 @pytest.mark.parametrize(
     ("track", "script", "command_offset"),
     [
-        ("standard", ROOT / "examples" / "run_sb3_baseline.py", 2),
-        ("robust", ROOT / "examples" / "run_torchrl_robust.py", 2),
+        ("standard", ROOT / "examples" / "run_sb3_baseline.py", 3),
+        ("robust", ROOT / "examples" / "run_torchrl_robust.py", 3),
     ],
 )
 def test_script_adapter_flags_exist_in_backend_parser(
@@ -159,6 +172,7 @@ def test_marl_registered_command_round_trips_through_backend_parser() -> None:
     from omnipiano.multiagent.training.config import _parse_args, _resolve_args
 
     run = bind_plan(load_request(EXAMPLES / "marl.json")).runs[0]
+    assert Path(run.command[3]).is_file()
     args = _parse_args(run.command[3:])
     spec = _resolve_args(args)
     assert spec.name == "ippo"

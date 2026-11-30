@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import sys
 from typing import Any, Mapping
 
 from omnipiano.experiments.adapters.common import (
@@ -20,7 +21,7 @@ from omnipiano.experiments.models import ResolvedExperiment, RunPlan
 
 
 BACKEND = "stable_baselines3"
-ENTRYPOINT = "examples/run_sb3_baseline.py"
+ENTRYPOINT = "omnipiano.baselines.run_sb3_baseline"
 ALGORITHM_PARAMETERS = {
     "ppo": {},
     "sac": {
@@ -75,7 +76,7 @@ def bind_run(resolved: ResolvedExperiment, run: RunPlan) -> RunPlan:
             "periodic unified video settings are unsupported"
         )
     command = [
-        "python", ENTRYPOINT,
+        sys.executable, "-m", ENTRYPOINT,
         "--algo", algorithm,
         "--env", env_id,
         "--experiment-name", run.run_id,

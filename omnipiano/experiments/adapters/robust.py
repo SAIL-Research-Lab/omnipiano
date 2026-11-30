@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import sys
 from typing import Any, Mapping
 
 from omnipiano.experiments.adapters.common import (
@@ -20,7 +21,7 @@ from omnipiano.experiments.models import ResolvedExperiment, RunPlan
 
 
 BACKEND = "torchrl"
-ENTRYPOINT = "examples/run_torchrl_robust.py"
+ENTRYPOINT = "omnipiano.baselines.run_torchrl_robust"
 NETWORK_PARAMETERS = {"net_arch"}
 PPO_PARAMETERS = {
     "n_steps", "n_epochs", "gae_lambda", "clip_epsilon",
@@ -86,7 +87,7 @@ def bind_run(resolved: ResolvedExperiment, run: RunPlan) -> RunPlan:
             "periodic unified video settings are unsupported"
         )
     command = [
-        "python", ENTRYPOINT,
+        sys.executable, "-m", ENTRYPOINT,
         "--algo", algorithm,
         "--env", env_id,
         "--experiment-name", run.run_id,

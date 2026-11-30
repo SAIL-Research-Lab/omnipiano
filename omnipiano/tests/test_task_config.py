@@ -18,6 +18,9 @@ from omnipiano.cli import main
 from omnipiano.task_config import TaskConfigServerError, create_server, static_root
 
 
+EXAMPLES = Path(__file__).resolve().parents[1] / "experiments" / "examples"
+
+
 @contextmanager
 def running_server(workspace: Path, *, frontend: Path | None = None) -> Iterator[str]:
     try:
@@ -109,6 +112,90 @@ def test_cli_routes_task_config_options(monkeypatch: pytest.MonkeyPatch, tmp_pat
         "workspace": tmp_path,
         "open_browser": False,
     }
+
+
+def test_cli_direct_config_dry_run_is_side_effect_free(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    result = main(
+        [
+            str(EXAMPLES / "standard.json"),
+            "--workspace",
+            str(tmp_path),
+            "--dry-run",
+        ]
+    )
+
+    assert result == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["dry_run"] is True
+    assert len(payload["runs"]) == 3
+    assert payload["runs"][0]["command"][1:3] == [
+        "-m",
+        "omnipiano.baselines.run_sb3_baseline",
+    ]
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_cli_direct_config_launches_through_existing_execution_layer(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    observed = {}
+
+    def fake_launch(bundle, *, dry_run=False):  # noqa: ANN001
+        observed["bundle"] = bundle
+        observed["dry_run"] = dry_run
+        return {"dry_run": False, "runs": [{"state": "running", "pid": 1234}]}
+
+    monkeypatch.setattr(
+        "omnipiano.experiments.execution.launch_bundle", fake_launch
+    )
+    monkeypatch.setattr("omnipiano.cli._ensure_runtime", lambda track: None)
+    result = main(
+        [
+            str(EXAMPLES / "standard.json"),
+            "--workspace",
+            str(tmp_path),
+        ]
+    )
+
+    assert result == 0
+    assert observed["dry_run"] is False
+    assert len(observed["bundle"].runs) == 3
+    assert json.loads(capsys.readouterr().out)["runs"][0]["state"] == "running"
+    assert (tmp_path / "runs").is_dir()
+
+
+def test_cli_direct_config_reports_validation_errors(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    invalid = tmp_path / "invalid.json"
+    invalid.write_text("{}", encoding="utf-8")
+
+    assert main([str(invalid), "--dry-run"]) == 2
+    assert "invalid experiment configuration" in capsys.readouterr().err
+
+
+def test_cli_launch_fails_before_writing_when_runtime_is_missing(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr("omnipiano.cli.find_spec", lambda name: None)
+
+    result = main(
+        [
+            str(EXAMPLES / "standard.json"),
+            "--workspace",
+            str(tmp_path),
+        ]
+    )
+
+    assert result == 2
+    assert "standard runtime is incomplete" in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == []
 
 
 def test_compiled_frontend_is_present() -> None:

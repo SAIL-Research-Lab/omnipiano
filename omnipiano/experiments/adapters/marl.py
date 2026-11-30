@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from pathlib import Path
 from pathlib import PurePath
 import re
+import sys
 from typing import Any, Mapping
 
 from omnipiano.experiments.adapters.common import (
@@ -18,7 +20,12 @@ from omnipiano.experiments.models import ResolvedExperiment, RunPlan
 
 BACKEND = "omnipiano_marl"
 ENTRYPOINT = "omnipiano.multiagent.train"
-DEFAULT_CONFIG = "omnipiano/multiagent/configs/marl_train_config_default.json"
+DEFAULT_CONFIG = str(
+    Path(__file__).resolve().parents[2]
+    / "multiagent"
+    / "configs"
+    / "marl_train_config_default.json"
+)
 PARAMETER_FLAGS = {
     "learning_rate": "lr",
     "critic_learning_rate": "critic_lr",
@@ -191,7 +198,7 @@ def bind_run(resolved: ResolvedExperiment, run: RunPlan) -> RunPlan:
     )
 
     command = [
-        "python", "-m", ENTRYPOINT, config_path,
+        sys.executable, "-m", ENTRYPOINT, config_path,
         "--algo", document["algorithm"]["name"],
         "--seed", str(run.seed),
         "--run-dir", run.output_dir,

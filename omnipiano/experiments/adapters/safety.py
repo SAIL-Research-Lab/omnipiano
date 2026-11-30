@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+import sys
 from typing import Any, Mapping
 
 from omnipiano.experiments.adapters.common import (
@@ -104,7 +105,7 @@ def bind_run(resolved: ResolvedExperiment, run: RunPlan) -> RunPlan:
         )
     device = backend_device(compute["device"], auto="cpu")
     command = [
-        "python", "-m", ENTRYPOINT,
+        sys.executable, "-m", ENTRYPOINT,
         "--group", group,
         "--algorithms", document["algorithm"]["name"],
         "--task-index", str(task_index),
