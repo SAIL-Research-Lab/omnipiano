@@ -20,6 +20,12 @@ omnipiano experiment.json --dry-run
 omnipiano experiment.json
 ```
 
+The default **Export Environment** action instead downloads an
+algorithm-independent zip. Extract its single `omnipiano_env_*` directory into
+an algorithm workspace and import `make_env` from that directory. Its task and
+manifest are checked by the installed `omnipiano.environment_bundle` boundary
+before any simulator is constructed.
+
 For frontend development, run from the repository root:
 
 ```bash

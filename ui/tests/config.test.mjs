@@ -128,7 +128,11 @@ test("registered environment exports are algorithm-independent importable bundle
   assert.equal(task.task.environment_id, base.task.environment_id);
   assert.equal(Object.hasOwn(task, "algorithm"), false);
   assert.equal(Object.hasOwn(task, "run"), false);
-  assert.match(bundle.files[`${bundle.packageName}/__init__.py`], /omnipiano\.make/);
+  const initializer = bundle.files[`${bundle.packageName}/__init__.py`];
+  assert.match(initializer, /load_environment_spec/);
+  assert.match(initializer, /make_env_from_spec/);
+  assert.match(initializer, /manifest_path=_MANIFEST_FILE/);
+  assert.match(bundle.files[`${bundle.packageName}/requirements.txt`], /omnipiano>=0\.1\.0/);
   assert.match(bundle.importSnippet, new RegExp(`from ${bundle.packageName} import make_env`));
 
   const archive = createEnvironmentArchive(base);
@@ -140,11 +144,12 @@ test("registered environment exports are algorithm-independent importable bundle
   );
 });
 
-test("safety exports register their on-demand suite before construction", async () => {
+test("safety exports use the validated package construction boundary", async () => {
   const base = withUiDefaults(await readJson("omnipiano/experiments/examples/safety.json"));
   const bundle = buildEnvironmentBundle(base);
-  assert.match(bundle.files[`${bundle.packageName}/__init__.py`], /from omnipiano\.safety\.suite import register_all/);
-  assert.match(bundle.files[`${bundle.packageName}/__init__.py`], /register_all\(\)/);
+  const initializer = bundle.files[`${bundle.packageName}/__init__.py`];
+  assert.match(initializer, /from omnipiano\.environment_bundle import/);
+  assert.match(initializer, /make_env_from_spec/);
 });
 
 test("custom MARL exports preserve topology, ranges, and runtime reward shaping", async () => {
@@ -163,8 +168,8 @@ test("custom MARL exports preserve topology, ranges, and runtime reward shaping"
 
   const bundle = buildEnvironmentBundle(custom);
   const initializer = bundle.files[`${bundle.packageName}/__init__.py`];
-  assert.match(initializer, /compile_task/);
-  assert.match(initializer, /make_parallel_from_task/);
-  assert.match(initializer, /specification\.get\("runtime", \{\}\)\.items\(\)/);
+  assert.match(initializer, /load_environment_spec/);
+  assert.match(initializer, /make_env_from_spec/);
+  assert.match(initializer, /manifest_path=_MANIFEST_FILE/);
   assert.match(bundle.files[`${bundle.packageName}/task.json`], /inter_agent_collision_penalty_coef/);
 });

@@ -74,6 +74,24 @@ The separate full experiments API remains available for CLI development:
 python -m omnipiano.experiments serve --allowed-root runs
 ```
 
+## Use an exported environment in another project
+
+`Export Environment` produces an algorithm-independent zip rather than a copy
+of OmniPiano. Extract its `omnipiano_env_*` directory into the user's algorithm
+workspace and import the generated adapter:
+
+```python
+from omnipiano_env_winter_wind_2h import make_env
+
+env = make_env(seed=0)
+```
+
+`task.json` contains the versioned environment identity/topology and
+`manifest.json` binds that task to the generated import path with a deterministic
+fingerprint. `omnipiano.environment_bundle` validates both before dispatching to
+the Gymnasium or PettingZoo constructor. Algorithm and training parameters are
+deliberately absent from this bundle.
+
 ## Run an exported baseline
 
 The installed top-level command validates the schema, resolves defaults, fans

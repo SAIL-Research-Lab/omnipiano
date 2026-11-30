@@ -43,6 +43,7 @@ def test_experiment_contract_and_reproduction_configs_are_packaged() -> None:
         "experiments/examples/robust.json",
         "experiments/examples/safety.json",
         "experiments/examples/marl.json",
+        "environment_bundle.py",
         "task_config/static/index.html",
         "multiagent/configs/scho_winterwind_5x5x3/manifest.json",
         "multiagent/configs/scho_winterwind_5x5x3/tasks/base.json",

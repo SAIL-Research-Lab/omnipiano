@@ -102,6 +102,22 @@ baselines and download their experiment JSON. The existing command-line
 control plane remains available without the UI:
 
 ```bash
+unzip omnipiano_env_<environment-name>.zip -d /path/to/your/algorithm
+cd /path/to/your/algorithm
+```
+
+Then import the generated directory exactly as stated in its README:
+
+```python
+from omnipiano_env_winter_wind_2h import make_env
+
+env = make_env(seed=0)
+```
+
+The bundle is algorithm-independent and validates its versioned task and
+manifest before delegating construction to the installed OmniPiano package.
+
+```bash
 python -m omnipiano.experiments validate omnipiano/experiments/examples/marl.json
 python -m omnipiano.experiments launch omnipiano/experiments/examples/marl.json --dry-run
 ```

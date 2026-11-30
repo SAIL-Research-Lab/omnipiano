@@ -279,6 +279,21 @@ compiled UI is included in the Python package. Development and CLI-only
 workflows are documented in
 [`omnipiano/experiments/README.md`](omnipiano/experiments/README.md).
 
+The **Export Environment** action downloads a zip containing one importable
+Python directory. Unzip that directory into the root of your own algorithm
+workspace, then use the import shown in its `manifest.json`/README:
+
+```python
+from omnipiano_env_winter_wind_2h import make_env
+
+env = make_env(seed=0)
+```
+
+The small exported directory contains only `task.json`, its integrity manifest,
+and an adapter. Simulation remains in the installed `omnipiano` package. The
+task and manifest are validated before construction; edited, mismatched, or
+wrong-track specifications fail closed.
+
 An exported baseline JSON is directly executable. Preview the resolved commands
 first, then launch every configured seed as a detached run:
 
