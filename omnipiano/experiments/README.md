@@ -109,9 +109,9 @@ omnipiano experiment.json
 Use `--workspace PATH` to choose the base for relative output paths, and
 `--allowed-root PATH` to impose a stricter containment boundary. Repeating a
 launch never overwrites existing artifacts or process state. Standard baseline
-entrypoints are installed with the base package; Robust and MARL need
-`omnipiano[torchrl]` and `omnipiano[marl]` respectively. Follow the pinned
-Safety quick start for that backend's intentionally isolated dependency stack.
+entrypoints need `omnipiano[standard]`; Robust and MARL need
+`omnipiano[torchrl]` and `omnipiano[marl]` respectively. Follow the pinned Safety
+quick start for that backend's intentionally isolated dependency stack.
 
 ## Safety properties
 

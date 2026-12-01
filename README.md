@@ -148,6 +148,7 @@ Optional extras for particular tracks:
 
 | Extra | Installs | Used by |
 |---|---|---|
+| `pip install -e '.[standard]'` | `stable-baselines3`, `sb3-contrib`, `tensorboard` | Standard-RL baselines (PPO, SAC, TD3, CrossQ, TQC) |
 | `pip install -e '.[torchrl]'` | `torch 2.10`, `torchrl 0.13`, `tensordict 0.13` | Robust-RL baselines (PPO, SAC, EPPO, A2P-SAC, SCPO, OMPO) |
 | `pip install -e '.[marl]'` | `ray[rllib]==2.55.1`, `wandb` | Multi-agent baselines (IPPO, MAPPO, HAPPO, A2PO, FACMAC, centralized PPO) |
 | separate env, see [Safe RL](#safe-rl-omnisafe) | `omnisafe==0.5.0`, `safety-gymnasium==0.4.1` | Safe-RL baselines (32 OmniSafe algorithms) |
@@ -424,6 +425,8 @@ used in the paper.
 ### Standard RL: Stable-Baselines3 / sb3-contrib
 
 ```bash
+pip install -e '.[standard]'
+
 # PPO | SAC | TD3 | TQC | CrossQ at library-default hyperparameters
 python examples/run_sb3_baseline.py --algo sac --env OmniPiano-WinterWind-TwoHand-GeneralRL-v0 --seed 0
 python examples/run_sb3_baseline.py --algo ppo --env OmniPiano-PicturesGreatKiev-ThreeHand-StaticPartition-GeneralRL-v0 --seed 0 --smoke-test

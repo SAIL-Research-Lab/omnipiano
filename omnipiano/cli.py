@@ -38,8 +38,10 @@ def _ensure_runtime(track: str) -> None:
         remedy = 'install the matching profile with `pip install "omnipiano[marl]"`'
     elif track == "safety":
         remedy = "install the pinned Safety profile documented in omnipiano/safety/QUICKSTART.md"
+    elif track == "standard":
+        remedy = 'install the matching profile with `pip install "omnipiano[standard]"`'
     else:
-        remedy = "reinstall OmniPiano with its default dependencies"
+        remedy = "reinstall OmniPiano with its matching runtime profile"
     raise RuntimeProfileError(
         f"the {track} runtime is incomplete (missing: {', '.join(missing)}); {remedy}"
     )

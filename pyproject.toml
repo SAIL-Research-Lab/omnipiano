@@ -29,6 +29,8 @@ classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = [
@@ -47,9 +49,6 @@ dependencies = [
   "gymnasium",
   "pettingzoo==1.24.3",
   "numpy",
-  "stable-baselines3",
-  "sb3-contrib",
-  "tensorboard",
   "openai>=1.0",
   "Pillow",
   "moviepy",
@@ -57,10 +56,16 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+standard = [
+  "stable-baselines3",
+  "sb3-contrib",
+  "tensorboard",
+]
 torchrl = [
   "torch>=2.10,<2.11",
   "torchrl>=0.13,<0.14",
   "tensordict>=0.13,<0.14",
+  "tensorboard",
 ]
 marl = [
   "ray[rllib]==2.55.1",

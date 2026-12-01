@@ -22,7 +22,9 @@
 !/NOTICE
 !/licenses/
 !/README.md
+!/RELEASING.md
 !/action_index_reference.md
+!/.github/
 !/.readthedocs.yaml
 !/docs/
 
