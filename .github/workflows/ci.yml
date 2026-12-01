@@ -123,5 +123,6 @@ jobs:
       - name: Test Standard-RL adapter
         run: |
           python -m pytest -q \
-            omnipiano/tests/test_experiments_adapters.py \
             omnipiano/tests/test_experiments_execution.py
+          python -m pytest -q \
+            omnipiano/tests/test_experiments_adapters.py
