@@ -1,7 +1,4 @@
-import Ajv2020 from "ajv/dist/2020.js";
-import schema from "../../omnipiano/experiments/contract/experiment-v3.schema.json";
-
-const validateSchema = new Ajv2020({ allErrors: true, strict: false }).compile(schema);
+import validateSchema from "./generated/experiment-v3-validator.js";
 
 function label(error) {
   const path = error.instancePath ? error.instancePath.replaceAll("/", ".") : "configuration";

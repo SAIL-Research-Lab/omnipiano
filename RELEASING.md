@@ -55,7 +55,7 @@ python -m venv /tmp/omnipiano-testpypi
 source /tmp/omnipiano-testpypi/bin/activate
 python -m pip install \
   --index-url https://test.pypi.org/simple/ \
-  --no-deps omnipiano==0.1.0
+  --no-deps omnipiano==0.1.1
 omnipiano --version
 ```
 
@@ -74,7 +74,7 @@ extras or isolated environments documented in the main README.
 1. Update `omnipiano/_version.py` to a version that has never been uploaded.
 2. Merge the tested release commit into `main`.
 3. Create a GitHub release whose tag matches that version, for example
-   `v0.1.0`.
+   `v0.1.1`.
 4. Publishing the GitHub release triggers `.github/workflows/publish.yml` and
    uploads the artifacts to PyPI.
 5. Install `omnipiano==<version>` in a fresh environment and run the CLI and

@@ -202,3 +202,16 @@ def test_compiled_frontend_is_present() -> None:
     root = static_root()
     assert (root / "index.html").is_file()
     assert any((root / "assets").iterdir())
+
+
+def test_compiled_frontend_does_not_require_dynamic_code_evaluation() -> None:
+    """Keep the packaged composer compatible with its strict script CSP."""
+
+    root = static_root()
+    scripts = tuple((root / "assets").glob("*.js"))
+    assert scripts
+
+    bundle = b"\n".join(script.read_bytes() for script in scripts)
+    assert b"Error compiling schema, function code" not in bundle
+    assert b"new Function(" not in bundle
+    assert b"eval(" not in bundle

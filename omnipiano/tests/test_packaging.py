@@ -16,7 +16,7 @@ def _package_root(package: str) -> Path:
 
 
 def test_distribution_has_one_public_version() -> None:
-    assert omnipiano.__version__ == "0.1.0"
+    assert omnipiano.__version__ == "0.1.1"
 
 
 def test_robopianist_runtime_resources_are_packaged() -> None:
