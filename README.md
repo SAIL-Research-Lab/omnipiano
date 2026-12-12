@@ -133,32 +133,50 @@ sudo apt-get update
 sudo apt-get install -y build-essential fluidsynth libfluidsynth-dev portaudio19-dev ffmpeg libegl1 libgl1
 ```
 
-**2. Python environment and package**
+**2. Python environment**
 
 ```bash
-conda create -n pianist python=3.10 -y
-conda activate pianist
-
-git clone https://github.com/SAIL-Research-Lab/omnipiano.git
-cd omnipiano
-pip install -e .                 # core: Gymnasium + PettingZoo envs, SB3 baselines
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
 ```
 
-Optional extras for particular tracks:
+Conda or Miniforge can be used instead; keep OmniPiano and the user's algorithm
+in the same activated environment.
 
-| Extra | Installs | Used by |
+**3. Install OmniPiano**
+
+Choose one installation route. Most users should install the published package:
+
+```bash
+pip install omnipiano
+```
+
+Clone the repository only when developing OmniPiano itself or when local source
+changes are required:
+
+```bash
+git clone https://github.com/SAIL-Research-Lab/omnipiano.git
+cd omnipiano
+pip install -e .
+```
+
+Both routes expose the same `omnipiano` and `robopianist` commands and the same
+Python imports. Optional trainer dependencies can be added to either route:
+
+| Track | PyPI install | Source install |
 |---|---|---|
-| `pip install -e '.[standard]'` | `stable-baselines3`, `sb3-contrib`, `tensorboard` | Standard-RL baselines (PPO, SAC, TD3, CrossQ, TQC) |
-| `pip install -e '.[torchrl]'` | `torch 2.10`, `torchrl 0.13`, `tensordict 0.13` | Robust-RL baselines (PPO, SAC, EPPO, A2P-SAC, SCPO, OMPO) |
-| `pip install -e '.[marl]'` | `ray[rllib]==2.55.1`, `wandb` | Multi-agent baselines (IPPO, MAPPO, HAPPO, A2PO, FACMAC, centralized PPO) |
-| separate env, see [Safe RL](#safe-rl-omnisafe) | `omnisafe==0.5.0`, `safety-gymnasium==0.4.1` | Safe-RL baselines (32 OmniSafe algorithms) |
+| Standard RL | `pip install 'omnipiano[standard]'` | `pip install -e '.[standard]'` |
+| Robust RL | `pip install 'omnipiano[torchrl]'` | `pip install -e '.[torchrl]'` |
+| Multi-Agent RL | `pip install 'omnipiano[marl]'` | `pip install -e '.[marl]'` |
+| Safe RL | separate environment; see [Safe RL](#safe-rl-omnisafe) | separate environment; see [Safe RL](#safe-rl-omnisafe) |
 
 > [!IMPORTANT]
 > Put the **Safe-RL** stack (OmniSafe) in its **own conda environment**. It pins
 > older Gymnasium, NumPy and SciPy versions. Follow
 > [`omnipiano/safety/QUICKSTART.md`](omnipiano/safety/QUICKSTART.md).
 
-**3. Piano Fingering Dataset (PIG)**
+**4. Piano Fingering Dataset (PIG)**
 
 Benchmark pieces come from the
 [PIG dataset](https://beam.kisarazu.ac.jp/~saito/research/PianoFingeringDataset/).
@@ -170,7 +188,7 @@ robopianist preprocess --dataset-dir /PATH/TO/PianoFingeringDataset_v1.2
 robopianist --check-pig-exists        # -> "PIG dataset is ready to use!"
 ```
 
-**4. Verify**
+**5. Verify**
 
 ```bash
 export MUJOCO_GL=egl   # headless rendering; use "glfw" on a desktop with a display
@@ -189,7 +207,44 @@ python -c "import omnipiano; env = omnipiano.make('OmniPiano-TwinkleTwinkleLittl
 
 ## 🚀 Quick start
 
-### Single-agent (Standard / Robust / Safe tracks): Gymnasium
+### Route 1: configure and export an environment
+
+Launch the installed Task Composer from the user's algorithm workspace:
+
+```bash
+omnipiano task-config
+```
+
+Configure the task in the browser and click **Export Environment**. Multi-Agent
+RL supports a custom hand/agent/range topology for a selected piece; Standard,
+Robust and Safe RL currently expose their registered task catalogs through
+guided selectors.
+
+Extract the downloaded directory into the algorithm workspace:
+
+```bash
+unzip omnipiano_env_<environment-name>.zip -d /path/to/your/algorithm
+cd /path/to/your/algorithm
+```
+
+Import the generated adapter exactly as stated in the bundle's README and
+`manifest.json`:
+
+```python
+from omnipiano_env_winter_wind_2h import make_env
+
+env = make_env(seed=0)
+observation, info = env.reset(seed=0)
+```
+
+The exported directory contains `task.json`, an integrity manifest and a thin
+adapter. The simulation remains in the installed `omnipiano` package, and PIG
+pieces still require the locally preprocessed PIG dataset.
+
+### Route 2: use an existing registered environment
+
+Standard, Robust and Safe tasks use the Gymnasium API. Pass one of the
+registered environment IDs directly to `omnipiano.make`:
 
 ```python
 import omnipiano
@@ -213,7 +268,7 @@ env.close()
 A random policy is only an interface demo. Meaningful playing requires
 training (see [Training baselines](#-training-baselines)).
 
-### Safe RL: reward and cost are separate
+Safe tasks keep musical reward and safety cost separate:
 
 ```python
 import omnipiano
@@ -229,7 +284,7 @@ print(info["step_safety/cost_total"])           # per-step safety cost c_t
 # at episode end: info["episode_safety/cost_total"]  -> compare with the budget d
 ```
 
-### Multi-agent: PettingZoo `ParallelEnv`
+Registered Multi-Agent tasks use the PettingZoo `ParallelEnv` API:
 
 ```python
 import omnipiano
@@ -245,7 +300,7 @@ while env.agents:
     obs, rewards, terminations, truncations, infos = env.step(actions)
 ```
 
-### Listing tasks
+List the currently registered task IDs with:
 
 ```python
 import omnipiano
@@ -263,50 +318,6 @@ fixed by the ID. Only runtime options are accepted as kwargs: `seed`,
 `mode` (`"train"` or `"eval"`) and, for robustness evaluation,
 `eval_noise_scale`. To change anything
 else, register a new ID (see [Contributing](#-contributing)).
-
-### Unified experiment composer
-
-The installed local composer gives all four tracks one schema-v3 JSON format
-while preserving their existing trainers. Start it from any workspace:
-
-```bash
-omnipiano task-config
-```
-
-The command selects an available loopback port and opens the browser. Configure
-and export an environment bundle, or reveal the integrated baselines and
-download their canonical experiment JSON. Node.js is not required because the
-compiled UI is included in the Python package. Development and CLI-only
-workflows are documented in
-[`omnipiano/experiments/README.md`](omnipiano/experiments/README.md).
-
-The **Export Environment** action downloads a zip containing one importable
-Python directory. Unzip that directory into the root of your own algorithm
-workspace, then use the import shown in its `manifest.json`/README:
-
-```python
-from omnipiano_env_winter_wind_2h import make_env
-
-env = make_env(seed=0)
-```
-
-The small exported directory contains only `task.json`, its integrity manifest,
-and an adapter. Simulation remains in the installed `omnipiano` package. The
-task and manifest are validated before construction; edited, mismatched, or
-wrong-track specifications fail closed.
-
-An exported baseline JSON is directly executable. Preview the resolved commands
-first, then launch every configured seed as a detached run:
-
-```bash
-omnipiano experiment.json --dry-run
-omnipiano experiment.json
-```
-
-Relative output paths are rooted in the current directory. The command refuses
-to overwrite an existing run and reports each process/log location as JSON.
-Robust and MARL runs require the corresponding `torchrl` or `marl` optional
-dependency profile; Safety uses its separately pinned environment.
 
 ---
 

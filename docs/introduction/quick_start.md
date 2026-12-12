@@ -1,8 +1,8 @@
 # Quick Start
 
-This guide follows the installation and usage flow in the repository README.
-It installs OmniPiano, prepares the Piano Fingering Dataset, and runs a first
-Gymnasium environment.
+This guide installs OmniPiano, prepares the Piano Fingering Dataset, and shows
+two ways to use the benchmark: export a configured environment from the Task
+Composer, or open an existing registered task directly.
 
 ## Create environment
 
@@ -11,24 +11,43 @@ same commands inside WSL2. Install the required native packages first:
 
 ```bash
 sudo apt-get update
-sudo apt-get install -y build-essential fluidsynth libfluidsynth-dev portaudio19-dev ffmpeg
-
+sudo apt-get install -y build-essential fluidsynth libfluidsynth-dev portaudio19-dev ffmpeg libegl1 libgl1
 ```
 
-Using Miniconda or Miniforge is recommended:
+Create an isolated Python environment:
 
 ```bash
-conda create -n pianist python=3.10 -y
-conda activate pianist
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
 ```
 
-## Clone and install OmniPiano
+Conda or Miniforge can be used instead.
+
+## Install OmniPiano
+
+### Route A: install from PyPI
+
+This is the recommended route for benchmark users:
 
 ```bash
-git clone https://github.com/SafeRL-Lab/omnipiano.git
+pip install omnipiano
+```
+
+### Route B: install from source
+
+Use an editable source installation when developing OmniPiano itself:
+
+```bash
+git clone https://github.com/SAIL-Research-Lab/omnipiano.git
 cd omnipiano
 python -m pip install -e .
 ```
+
+Both routes provide the same `omnipiano` and `robopianist` commands and the
+same Python imports. Optional trainer dependencies can be installed from PyPI
+with `omnipiano[standard]`, `omnipiano[torchrl]`, or `omnipiano[marl]`; append
+the same extra name to `pip install -e '.[...]'` for a source installation.
 
 OmniPiano bundles the Shadow Hand model files and the default
 `TimGM6mb.sf2` soundfont. You do not need to initialize a Git submodule or run
@@ -60,7 +79,40 @@ After preprocessing PIG, verify a benchmark task:
 python -c "from omnipiano import make; env = make('OmniPiano-ClairDeLune-CollisionSafe-v0'); print('OK')"
 ```
 
-## Run a first environment
+## Route 1: configure and export an environment
+
+Start the installed Task Composer from the user's algorithm workspace:
+
+```bash
+omnipiano task-config
+```
+
+Configure the task in the browser and click **Export Environment**. Multi-Agent
+RL supports a custom hand/agent/range topology for a selected piece; Standard,
+Robust and Safe RL currently guide the user through their registered task
+catalogs.
+
+Extract the downloaded directory into the algorithm workspace:
+
+```bash
+unzip omnipiano_env_<environment-name>.zip -d /path/to/your/algorithm
+cd /path/to/your/algorithm
+```
+
+Import the generated adapter exactly as stated in its README:
+
+```python
+from omnipiano_env_winter_wind_2h import make_env
+
+env = make_env(seed=0)
+observation, info = env.reset(seed=0)
+```
+
+The exported directory contains the task specification, integrity manifest and
+a thin adapter. Simulation code remains in the installed `omnipiano` package,
+and PIG pieces still require the locally preprocessed PIG dataset.
+
+## Route 2: use an existing registered environment
 
 OmniPiano single-agent tasks follow the standard Gymnasium API:
 
@@ -84,55 +136,6 @@ env.close()
 ```
 
 The random policy above is only an interface demonstration. Meaningful musical
-performance requires training a policy with an RL algorithm.
-
-## Configure all four tracks with one JSON format
-
-The installed experiment composer produces schema-v3 task and baseline
-configuration for Standard, Robust, Safe, and Multi-Agent RL. Start its
-loopback-only browser interface from any workspace:
-
-```bash
-omnipiano task-config
-```
-
-The command prints the selected local URL and opens it automatically. Export a
-portable environment bundle for your own algorithm, or reveal the integrated
-baselines and download their experiment JSON. The existing command-line
-control plane remains available without the UI:
-
-```bash
-unzip omnipiano_env_<environment-name>.zip -d /path/to/your/algorithm
-cd /path/to/your/algorithm
-```
-
-Then import the generated directory exactly as stated in its README:
-
-```python
-from omnipiano_env_winter_wind_2h import make_env
-
-env = make_env(seed=0)
-```
-
-The bundle is algorithm-independent and validates its versioned task and
-manifest before delegating construction to the installed OmniPiano package.
-
-```bash
-python -m omnipiano.experiments validate omnipiano/experiments/examples/marl.json
-python -m omnipiano.experiments launch omnipiano/experiments/examples/marl.json --dry-run
-```
-
-See `omnipiano/experiments/README.md` for development and execution commands.
-The original per-track trainers remain available unchanged.
-
-To execute a baseline configuration downloaded from the composer, first inspect
-the exact seed-expanded commands and then launch them:
-
-```bash
-omnipiano experiment.json --dry-run
-omnipiano experiment.json
-```
-
-Runs are detached and write below `run.output.root` relative to the current
-workspace. Reusing an existing run directory fails safely instead of
-overwriting it.
+performance requires training a policy with an RL algorithm. Registered
+Multi-Agent tasks use the PettingZoo `ParallelEnv` interface; see the main
+README for the corresponding example and task catalog.
