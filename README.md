@@ -58,21 +58,11 @@ performance can therefore be attributed to that single design choice.
 ## Citation
 If you find the repository useful, please cite the study
 ``` Bash
-@article{zhou2026improves,
-  title={Who Improves the Robot? Toward Physical Recursive Self-Improvement},
-  author        = {Hai Zhou and Fan Yang and Zeyi Chen and Lejun Zhang
-                   and Chenyang Fu and Jianping Li and Jiayi Zhu
-                   and Xianyang Liu and Yingxuan Yang and Lili Meng
-                   and Lu Wang and Xinyang Han and Jiankai Sun
-                   and Weirui Ye and Guanchu Wang and Wanhua Li
-                   and Ming Zhou and Boyi Li and Ming Jin and Kun Shao
-                   and Muhao Chen and Guang Chen and Lei Ma
-                   and Joey Tianyi Zhou and Costas Spanos and Xia Hu
-                   and Mac Schwager and Weinan Zhang and Qian Feng
-                   and Shangding Gu},
-  journal={arXiv preprint arXiv:2610.18842},
-  year={2026},
-  url= {https://arxiv.org/abs/2610.18842}
+@article{xu2026omnipiano,
+  title={OmniPiano: Diverse Dexterous Piano-Playing Challenges for Standard, Robust, Safe, and Multi-Agent RL},
+  author={Xu, Fan and Yang, Fan and Xu, Yifan and Zhang, Ruiyuan and Wu, Yimou and Yi, Nuo and Wen, Muning and Chen, Guang and Spanos, Costas and Gu, Shangding},
+  journal={arXiv preprint arXiv:2611.00243},
+  year={2026}
 }
 ```
 
